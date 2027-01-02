@@ -2463,7 +2463,7 @@ export const ja = {
     copyFailed: "コピーに失敗しました。クリップボードの権限を確認して、もう一度お試しください。",
     copyFieldLabel: "項目",
     copyValueLabel: "情報",
-    clientAheadOfCloudInstance: "このクライアントは接続中の EdgeEver インスタンスより新しいです。サーバー更新は自動的に反映されるため、しばらくしてから再度ご確認ください。",
+    clientAheadOfCloudInstance: "このクライアントは接続中の EdgeEver Cloud インスタンスより新しいです。サーバー更新は自動的に反映されるため、しばらくしてから再度ご確認ください。",
     clientAheadOfInstanceByPlatform: {
       cloudflare: "このクライアントは接続中のクラウドインスタンスより新しいです。毎日の自動インスタンス更新を待つか、Update deployed EdgeEver ワークフローを実行できます。",
       docker: "このクライアントは接続中のクラウドインスタンスより新しいです。毎日の自動インスタンス更新を待つか、インストールディレクトリで ./update.sh を実行できます（既定は ~/edgeever）。",
@@ -4613,7 +4613,6 @@ export const ja = {
       productionBuild: "リリース版",
       updateAvailableDescription: "新しいバージョンがあります。タップして詳細を表示します。",
       updateAvailableTitle: "アップデートがあります",
-      webViewEngine: "WebView エンジン",
     },
     update: {
       available: "アップデートがあります",

@@ -2474,7 +2474,7 @@ export const ru = {
     copyFailed: "Не удалось скопировать. Проверьте разрешения буфера обмена и попробуйте снова.",
     copyFieldLabel: "Поле",
     copyValueLabel: "Значение",
-    clientAheadOfCloudInstance: "Этот клиент новее подключённого экземпляра EdgeEver. Обновления сервера применяются автоматически — проверьте чуть позже.",
+    clientAheadOfCloudInstance: "Этот клиент новее подключённого экземпляра EdgeEver Cloud. Обновления сервера применяются автоматически — проверьте чуть позже.",
     clientAheadOfInstanceByPlatform: {
       cloudflare: "Этот клиент новее подключённого облачного экземпляра. Можно дождаться ежедневного автоматического обновления экземпляра или запустить workflow «Update deployed EdgeEver».",
       docker: "Этот клиент новее подключённого облачного экземпляра. Можно дождаться ежедневного автоматического обновления экземпляра или выполнить ./update.sh в каталоге установки (по умолчанию ~/edgeever).",
@@ -4624,7 +4624,6 @@ export const ru = {
       productionBuild: "Релиз",
       updateAvailableDescription: "Доступна новая версия. Нажмите, чтобы узнать подробности.",
       updateAvailableTitle: "Доступно обновление",
-      webViewEngine: "Движок WebView",
     },
     update: {
       available: "Доступно обновление",

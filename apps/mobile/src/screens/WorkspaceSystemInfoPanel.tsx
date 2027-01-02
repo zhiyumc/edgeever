@@ -2,6 +2,7 @@ import type { InstanceHealth } from "@edgeever/client/mobile";
 import {
   buildGitHubFeedbackUrl,
   formatClientDisplaySize,
+  isClientAheadOfInstance,
   toDevicePixelScreenSize,
 } from "@edgeever/shared/mobile-native";
 import * as Clipboard from "expo-clipboard";
@@ -23,11 +24,8 @@ import { Pressable, Text } from "../components/LocalizedText";
 import { getMobileCatalog, useMobileLocale, type MobileLocale } from "../lib/mobile-locale";
 import { resolveMobileThemeStyles, useMobileTheme, type MobileResolvedTheme } from "../lib/mobile-theme";
 import { useMobileUpdate } from "../lib/mobile-update";
-import { resolveMobileClientAheadNotice } from "../lib/mobile-system-info-notice";
-import { formatMobileWebViewEngine } from "../lib/mobile-webview-info";
 import type { MobileLocalePreference } from "../lib/preferences";
 import type { loadMobileSyncQueueSummary } from "../lib/sync-queue";
-import { getEdgeEverAndroidWebViewPackageInfo } from "../../modules/edgeever-keyboard";
 import { getResolvedMobileLocale, isEnglishMobileLocale } from "./workspace-utils";
 
 const MOBILE_APP_VERSION = Constants.expoConfig?.version ?? "0.1.2";
@@ -93,7 +91,6 @@ export const getMobileSystemInfoText = (localePreference: MobileLocalePreference
   return {
     ...mobile.systemInfo,
     client: systemInfo.client,
-    clientAheadOfCloudInstance: systemInfo.clientAheadOfCloudInstance,
     clientAheadOfInstanceCloudflare: systemInfo.clientAheadOfInstanceByPlatform.cloudflare,
     clientAheadOfInstanceDocker: systemInfo.clientAheadOfInstanceByPlatform.docker,
     clientAheadOfInstanceUnknown: systemInfo.clientAheadOfInstanceByPlatform.unknown,
@@ -136,20 +133,14 @@ export const getMobileSystemInfoText = (localePreference: MobileLocalePreference
 
 const getMobileClientAheadNotice = (
   copy: ReturnType<typeof getMobileSystemInfoText>,
-  diagnostics: {
-    instance?: MobileInstanceDiagnostics;
-    instanceUrl?: string;
-    isCloudSession?: boolean;
-  },
-) => resolveMobileClientAheadNotice({
-  clientVersion: MOBILE_APP_VERSION,
-  copy,
-  edition: diagnostics.instance?.health.edition,
-  instanceUrl: diagnostics.instanceUrl,
-  instanceVersion: diagnostics.instance?.version,
-  isCloudSession: diagnostics.isCloudSession,
-  runtime: diagnostics.instance?.health.runtime,
-});
+  instanceVersion: string | null | undefined,
+  runtime: string | null | undefined,
+) => {
+  if (!isClientAheadOfInstance(MOBILE_APP_VERSION, instanceVersion)) return undefined;
+  if (runtime === "cloudflare-workers") return copy.clientAheadOfInstanceCloudflare;
+  if (runtime === "self-hosted-bun") return copy.clientAheadOfInstanceDocker;
+  return copy.clientAheadOfInstanceUnknown;
+};
 
 const getMobileDeploymentPlatform = (runtime: string | null | undefined, locale: MobileLocale) => {
   if (runtime === "cloudflare-workers") return "Cloudflare";
@@ -189,7 +180,6 @@ export const getMobileSystemInfoGroups = (
     connectionState?: "checking" | "connected" | "failed";
     instance?: MobileInstanceDiagnostics;
     instanceUrl?: string;
-    isCloudSession?: boolean;
     sync?: MobileSyncDiagnostics;
   } = {},
 ): MobileSystemInfoGroup[] => {
@@ -224,7 +214,7 @@ export const getMobileSystemInfoGroups = (
       columns: resolvedLocale === "zh-CN" ? 3 : 2,
       description: copy.cloudDescription,
       id: "cloud",
-      notice: getMobileClientAheadNotice(copy, diagnostics),
+      notice: getMobileClientAheadNotice(copy, instance?.version, instance?.health.runtime),
       items: [
         ...(diagnostics.instanceUrl
           ? [{ fullWidth: true, label: copy.instanceUrl, localOnly: true, value: diagnostics.instanceUrl }]
@@ -270,19 +260,6 @@ export const getMobileSystemInfoGroups = (
         { label: copy.platformVersion, mono: true, value: Platform.OS === "android" ? `${Platform.constants.Release} (API ${Platform.Version})` : String(Platform.Version), wide: true },
         { label: copy.deviceModel, value: readMobileDeviceModel() || copy.unknown, wide: true },
         { label: copy.installMode, value: formatExecutionEnvironment(Constants.executionEnvironment, localePreference) },
-        {
-          fullWidth: true,
-          label: copy.webViewEngine,
-          mono: true,
-          value: formatMobileWebViewEngine(
-            Platform.OS === "android" ? getEdgeEverAndroidWebViewPackageInfo() : null,
-            {
-              followSystemLabel: copy.followSystem,
-              platform: Platform.OS,
-              unknownLabel: copy.unknown,
-            },
-          ),
-        },
         {
           fullWidth: true,
           mono: true,
@@ -392,13 +369,11 @@ export const SystemInfoCard = ({
   connectionState,
   instance,
   instanceUrl,
-  isCloudSession,
   sync,
 }: {
   connectionState: "checking" | "connected" | "failed";
   instance?: MobileInstanceDiagnostics;
   instanceUrl?: string;
-  isCloudSession?: boolean;
   sync?: MobileSyncDiagnostics;
 }) => {
   const { resolvedTheme } = useMobileTheme();
@@ -408,7 +383,7 @@ export const SystemInfoCard = ({
   const localePreference = useMobileLocalePreference();
   const locale = getResolvedMobileLocale(localePreference);
   const copy = getMobileSystemInfoText(localePreference);
-  const infoGroups = getMobileSystemInfoGroups(localePreference, { connectionState, instance, instanceUrl, isCloudSession, sync });
+  const infoGroups = getMobileSystemInfoGroups(localePreference, { connectionState, instance, instanceUrl, sync });
   const checking = status === "checking";
   const downloading = status === "downloading";
   const checkLabel = checking
@@ -584,7 +559,7 @@ const baseSystemInfoStyles = StyleSheet.create({
     color: "#525b66",
     flexShrink: 0,
     fontSize: 13,
-    fontWeight: "400",
+    fontWeight: "500",
   },
   sysKvValue: {
     color: "#2a3037",

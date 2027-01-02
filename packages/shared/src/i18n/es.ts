@@ -2623,7 +2623,7 @@ export const es = {
     "copyFailed": "Error al copiar. Comprueba los permisos del portapapeles e inténtalo de nuevo.",
     "copyFieldLabel": "Campo",
     "copyValueLabel": "Valor",
-    "clientAheadOfCloudInstance": "Este cliente es más reciente que la instancia de EdgeEver conectada. Las actualizaciones del servidor se aplican automáticamente; vuelve a comprobarlo en breve.",
+    "clientAheadOfCloudInstance": "Este cliente es más reciente que la instancia de EdgeEver Cloud conectada. Las actualizaciones del servidor se aplican automáticamente; vuelve a comprobarlo en breve.",
     "clientAheadOfInstanceByPlatform": {
       "cloudflare": "Este cliente es más reciente que la instancia en la nube conectada. Puedes esperar a la actualización automática diaria de la instancia o ejecutar el flujo de trabajo Update deployed EdgeEver.",
       "docker": "Este cliente es más reciente que la instancia en la nube conectada. Puedes esperar a la actualización automática diaria de la instancia o ejecutar ./update.sh en el directorio de instalación (por defecto ~/edgeever).",
@@ -4814,8 +4814,7 @@ export const es = {
       "platformVersion": "Versión del sistema",
       "productionBuild": "Producción",
       "updateAvailableDescription": "Hay una nueva versión disponible. Toca para ver detalles.",
-      "updateAvailableTitle": "Actualización disponible",
-      "webViewEngine": "Motor WebView"
+      "updateAvailableTitle": "Actualización disponible"
     },
     "update": {
       "available": "Actualización disponible",
